@@ -5,6 +5,7 @@ const ui = {
   modeText: document.getElementById("modeText"),
   feedText: document.getElementById("feedText"),
   rateText: document.getElementById("rateText"),
+  themeToggleBtn: document.getElementById("themeToggleBtn"),
   toggleFeedBtn: document.getElementById("toggleFeedBtn"),
   resumeRandomBtn: document.getElementById("resumeRandomBtn"),
   rateSlider: document.getElementById("rateSlider"),
@@ -35,6 +36,7 @@ const ui = {
 
 const TALKERS = ["GN", "GP", "GA", "GL", "BD"];
 const GEOID_SEPARATION = -17.1;
+const THEME_STORAGE_KEY = "nmea_visualizer_theme";
 
 const state = {
   feedRunning: true,
@@ -63,16 +65,24 @@ const state = {
     ZDA: "Waiting for feed...",
     GSV: "Waiting for feed..."
   },
+  theme: "dark",
   gsvSatellites: [],
   rawLines: []
 };
 
-const globeRuntime = initGlobe(ui.globeViewport);
+initializeTheme();
+let globeRuntime = initGlobe(ui.globeViewport);
+applyTheme(state.theme);
 wireUi();
 startFeedLoop();
 animateScene();
 
 function wireUi() {
+  ui.themeToggleBtn.addEventListener("click", () => {
+    const nextTheme = state.theme === "light" ? "dark" : "light";
+    applyTheme(nextTheme);
+  });
+
   ui.toggleFeedBtn.addEventListener("click", () => {
     state.feedRunning = !state.feedRunning;
     ui.feedText.textContent = state.feedRunning ? "Running" : "Paused";
@@ -101,6 +111,56 @@ function wireUi() {
       startFeedLoop();
     }
   });
+}
+
+function initializeTheme() {
+  let storedTheme = null;
+  try {
+    storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    storedTheme = null;
+  }
+
+  if (storedTheme === "dark" || storedTheme === "light") {
+    state.theme = storedTheme;
+  } else {
+    const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    state.theme = prefersLight ? "light" : "dark";
+  }
+
+  document.documentElement.setAttribute("data-theme", state.theme);
+}
+
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute("data-theme", theme);
+  ui.themeToggleBtn.textContent = theme === "light" ? "Use Dark Mode" : "Use Light Mode";
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage failures in restricted browser contexts.
+  }
+
+  if (!globeRuntime) {
+    return;
+  }
+
+  if (theme === "light") {
+    globeRuntime.ambient.intensity = 0.85;
+    globeRuntime.sunlight.intensity = 1.25;
+    globeRuntime.rim.intensity = 0.42;
+    globeRuntime.atmosphere.material.opacity = 0.08;
+    globeRuntime.grid.material.opacity = 0.3;
+    globeRuntime.renderer.setClearColor(0xe9f4ff, 0.06);
+  } else {
+    globeRuntime.ambient.intensity = 0.65;
+    globeRuntime.sunlight.intensity = 1.15;
+    globeRuntime.rim.intensity = 0.6;
+    globeRuntime.atmosphere.material.opacity = 0.11;
+    globeRuntime.grid.material.opacity = 0.72;
+    globeRuntime.renderer.setClearColor(0x000000, 0);
+  }
 }
 
 function startFeedLoop() {
@@ -549,7 +609,8 @@ function initGlobe(container) {
   controls.minDistance = 3.2;
   controls.maxDistance = 9;
 
-  scene.add(new THREE.AmbientLight(0x9ecbff, 0.65));
+  const ambient = new THREE.AmbientLight(0x9ecbff, 0.65);
+  scene.add(ambient);
 
   const sunlight = new THREE.DirectionalLight(0xffffff, 1.15);
   sunlight.position.set(5, 4, 3);
@@ -561,6 +622,8 @@ function initGlobe(container) {
 
   const grid = new THREE.GridHelper(14, 30, 0x36598f, 0x1c3358);
   grid.position.y = -2.65;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.72;
   scene.add(grid);
 
   const textureLoader = new THREE.TextureLoader();
@@ -642,7 +705,12 @@ function initGlobe(container) {
     camera,
     renderer,
     controls,
+    ambient,
+    sunlight,
+    rim,
+    grid,
     earth,
+    atmosphere,
     receiverMarker,
     selectedMarker,
     trailGroup,

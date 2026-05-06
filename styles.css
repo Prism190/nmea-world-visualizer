@@ -2,6 +2,8 @@
   --bg-deep: #040812;
   --bg-mid: #09152c;
   --bg-soft: #112245;
+  --page-glow-a: rgba(72, 158, 255, 0.2);
+  --page-glow-b: rgba(255, 196, 106, 0.16);
   --panel: rgba(6, 16, 34, 0.82);
   --panel-edge: rgba(122, 163, 255, 0.3);
   --text-main: #eaf3ff;
@@ -11,6 +13,61 @@
   --good: #4ad58f;
   --warn: #ffb15e;
   --bad: #ff6b7a;
+  --chip-bg: rgba(8, 24, 49, 0.75);
+  --card-border: rgba(144, 182, 255, 0.18);
+  --card-bg: linear-gradient(170deg, rgba(22, 41, 77, 0.58), rgba(7, 20, 42, 0.7));
+  --message-border: rgba(144, 182, 255, 0.2);
+  --message-bg: rgba(7, 20, 42, 0.6);
+  --stream-border: rgba(144, 182, 255, 0.2);
+  --stream-bg: rgba(4, 12, 26, 0.85);
+  --mono-text: #d6f3ff;
+  --globe-border: rgba(177, 202, 255, 0.25);
+  --globe-bg-top: rgba(149, 200, 255, 0.12);
+  --globe-bg-bottom: rgba(2, 9, 20, 0.94);
+  --hint-border: rgba(166, 189, 235, 0.45);
+  --hint-bg: transparent;
+  --btn-secondary-bg: rgba(108, 157, 244, 0.18);
+  --btn-secondary-border: rgba(108, 157, 244, 0.6);
+  --btn-secondary-text: var(--text-main);
+  --theme-btn-bg: rgba(10, 29, 58, 0.82);
+  --theme-btn-border: rgba(132, 173, 246, 0.46);
+  --theme-btn-text: #dff0ff;
+}
+
+:root[data-theme="light"] {
+  --bg-deep: #edf6ff;
+  --bg-mid: #dfefff;
+  --bg-soft: #cfe5ff;
+  --page-glow-a: rgba(107, 174, 255, 0.36);
+  --page-glow-b: rgba(255, 197, 117, 0.28);
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-edge: rgba(93, 132, 190, 0.28);
+  --text-main: #11283f;
+  --text-muted: #4f6e90;
+  --accent: #1160b5;
+  --accent-2: #c27d10;
+  --good: #138f67;
+  --warn: #b57610;
+  --bad: #c04358;
+  --chip-bg: rgba(234, 244, 255, 0.92);
+  --card-border: rgba(109, 150, 208, 0.26);
+  --card-bg: linear-gradient(170deg, rgba(255, 255, 255, 0.92), rgba(240, 248, 255, 0.9));
+  --message-border: rgba(102, 144, 196, 0.24);
+  --message-bg: rgba(245, 251, 255, 0.95);
+  --stream-border: rgba(102, 144, 196, 0.24);
+  --stream-bg: rgba(247, 252, 255, 0.96);
+  --mono-text: #12405f;
+  --globe-border: rgba(109, 150, 208, 0.3);
+  --globe-bg-top: rgba(157, 205, 248, 0.42);
+  --globe-bg-bottom: rgba(214, 235, 255, 0.95);
+  --hint-border: rgba(122, 160, 210, 0.5);
+  --hint-bg: rgba(240, 249, 255, 0.8);
+  --btn-secondary-bg: rgba(61, 116, 196, 0.1);
+  --btn-secondary-border: rgba(72, 129, 211, 0.34);
+  --btn-secondary-text: #14365b;
+  --theme-btn-bg: rgba(227, 240, 255, 0.92);
+  --theme-btn-border: rgba(100, 145, 208, 0.34);
+  --theme-btn-text: #12355b;
 }
 
 * {
@@ -23,8 +80,8 @@ body {
   font-family: "Space Grotesk", sans-serif;
   color: var(--text-main);
   background:
-    radial-gradient(circle at 15% 20%, rgba(72, 158, 255, 0.2), transparent 45%),
-    radial-gradient(circle at 85% 8%, rgba(255, 196, 106, 0.16), transparent 35%),
+    radial-gradient(circle at 15% 20%, var(--page-glow-a), transparent 45%),
+    radial-gradient(circle at 85% 8%, var(--page-glow-b), transparent 35%),
     linear-gradient(155deg, var(--bg-deep), var(--bg-mid) 50%, var(--bg-soft));
 }
 
@@ -66,8 +123,26 @@ h1 {
   min-width: 145px;
   border: 1px solid var(--panel-edge);
   border-radius: 12px;
-  background: rgba(8, 24, 49, 0.75);
+  background: var(--chip-bg);
   padding: 0.5rem 0.7rem;
+}
+
+.theme-toggle {
+  border: 1px solid var(--theme-btn-border);
+  border-radius: 12px;
+  background: var(--theme-btn-bg);
+  color: var(--theme-btn-text);
+  padding: 0.52rem 0.8rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .chip span {
@@ -128,9 +203,9 @@ h1 {
 }
 
 .btn-secondary {
-  background: rgba(108, 157, 244, 0.18);
-  border-color: rgba(108, 157, 244, 0.6);
-  color: var(--text-main);
+  background: var(--btn-secondary-bg);
+  border-color: var(--btn-secondary-border);
+  color: var(--btn-secondary-text);
 }
 
 .slider-row {
@@ -152,9 +227,9 @@ input[type="range"] {
 }
 
 .card {
-  border: 1px solid rgba(144, 182, 255, 0.18);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
-  background: linear-gradient(170deg, rgba(22, 41, 77, 0.58), rgba(7, 20, 42, 0.7));
+  background: var(--card-bg);
   padding: 0.72rem;
 }
 
@@ -198,10 +273,10 @@ input[type="range"] {
 }
 
 .message-card {
-  border: 1px solid rgba(144, 182, 255, 0.2);
+  border: 1px solid var(--message-border);
   border-radius: 12px;
   padding: 0.6rem;
-  background: rgba(7, 20, 42, 0.6);
+  background: var(--message-bg);
 }
 
 .message-card h3 {
@@ -218,14 +293,14 @@ input[type="range"] {
   white-space: pre-wrap;
   word-break: break-word;
   font: 0.77rem/1.35 "IBM Plex Mono", monospace;
-  color: #d6f3ff;
+  color: var(--mono-text);
 }
 
 .stream-block {
-  border: 1px solid rgba(144, 182, 255, 0.2);
+  border: 1px solid var(--stream-border);
   border-radius: 14px;
   padding: 0.55rem;
-  background: rgba(4, 12, 26, 0.85);
+  background: var(--stream-bg);
 }
 
 .stream-block h3 {
@@ -257,17 +332,18 @@ input[type="range"] {
 #globeViewport {
   min-height: 630px;
   border-radius: 16px;
-  border: 1px solid rgba(177, 202, 255, 0.25);
+  border: 1px solid var(--globe-border);
   background:
-    radial-gradient(circle at 50% 30%, rgba(149, 200, 255, 0.12), rgba(2, 9, 20, 0.94)),
-    linear-gradient(180deg, #050b16, #081224);
+    radial-gradient(circle at 50% 30%, var(--globe-bg-top), var(--globe-bg-bottom)),
+    linear-gradient(180deg, var(--bg-deep), var(--bg-mid));
 }
 
 .globe-hint {
   margin-top: 0.65rem;
-  border: 1px dashed rgba(166, 189, 235, 0.45);
+  border: 1px dashed var(--hint-border);
   border-radius: 12px;
   padding: 0.55rem;
+  background: var(--hint-bg);
   color: var(--text-muted);
   font-size: 0.87rem;
 }

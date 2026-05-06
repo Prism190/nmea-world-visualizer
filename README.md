@@ -20,6 +20,9 @@ Interactive NMEA 0183 simulation + decode dashboard with a 3D Earth view.
 - Runs in two modes:
   - Random world mode (default), rapidly jumping all over Earth
   - Click-to-pin mode, where clicking the globe locks generation to that location
+- Includes manual theme switching with persistence:
+  - Use Light Mode / Use Dark Mode toggle in the header
+  - Theme preference is saved in browser local storage
 
 ## Run it
 
