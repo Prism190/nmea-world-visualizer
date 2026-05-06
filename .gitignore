@@ -1,0 +1,6 @@
+# Python local server artifacts
+__pycache__/
+
+# OS files
+Thumbs.db
+.DS_Store

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NMEA GPS World Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">NMEA 0183 Decoder + Simulator</p>
+        <h1>Global GPS Message Visualizer</h1>
+      </div>
+      <div class="status-strip">
+        <div class="chip">
+          <span>Mode</span>
+          <strong id="modeText">Random World Feed</strong>
+        </div>
+        <div class="chip">
+          <span>Feed</span>
+          <strong id="feedText">Running</strong>
+        </div>
+        <div class="chip">
+          <span>Rate</span>
+          <strong><span id="rateText">350</span> ms</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel panel-left">
+        <div class="control-row">
+          <button id="toggleFeedBtn" class="btn btn-primary">Pause Feed</button>
+          <button id="resumeRandomBtn" class="btn btn-secondary">Resume Random World</button>
+        </div>
+
+        <label class="slider-row" for="rateSlider">
+          <span>Update Interval</span>
+          <input id="rateSlider" type="range" min="150" max="1200" step="50" value="350" />
+        </label>
+
+        <div class="data-grid">
+          <article class="card">
+            <h3>Exact Location</h3>
+            <p id="locationValue" class="value">--</p>
+            <small id="locationSub">Lat, Lon in decimal degrees</small>
+          </article>
+
+          <article class="card">
+            <h3>UTC Time (ZDA)</h3>
+            <p id="timeValue" class="value">--</p>
+            <small id="dateSub">Date --</small>
+          </article>
+
+          <article class="card">
+            <h3>Secured Status</h3>
+            <p id="secureValue" class="value">--</p>
+            <small id="secureSub">Awaiting data</small>
+          </article>
+
+          <article class="card">
+            <h3>HDOP</h3>
+            <p id="hdopValue" class="value">--</p>
+            <small id="hdopSub">Geometry quality</small>
+          </article>
+
+          <article class="card">
+            <h3>Satellites Tracked</h3>
+            <p id="satsTrackedValue" class="value">--</p>
+            <small id="satsViewSub">In view: --</small>
+          </article>
+
+          <article class="card">
+            <h3>Altitude (Geoid Calibrated)</h3>
+            <p id="altValue" class="value">--</p>
+            <small id="geoidSub">Geoid Separation: -17.1 M</small>
+          </article>
+
+          <article class="card">
+            <h3>Talker ID &amp; Type</h3>
+            <p id="talkerValue" class="value">--</p>
+            <small id="typeSub">GGA, ZDA, GSV</small>
+          </article>
+
+          <article class="card">
+            <h3>Checksum Integrity</h3>
+            <p id="checksumValue" class="value">--</p>
+            <small id="checksumSub">Sentence validation</small>
+          </article>
+        </div>
+
+        <div class="message-grid">
+          <article class="message-card">
+            <h3>Latest GGA</h3>
+            <pre id="ggaSentence">Waiting for feed...</pre>
+          </article>
+          <article class="message-card">
+            <h3>Latest ZDA</h3>
+            <pre id="zdaSentence">Waiting for feed...</pre>
+          </article>
+          <article class="message-card">
+            <h3>Latest GSV</h3>
+            <pre id="gsvSentence">Waiting for feed...</pre>
+          </article>
+        </div>
+
+        <section class="stream-block">
+          <h3>Active NMEA Burst</h3>
+          <pre id="burstOutput"></pre>
+        </section>
+
+        <section class="stream-block">
+          <h3>Raw NMEA Stream</h3>
+          <pre id="rawStream"></pre>
+        </section>
+      </section>
+
+      <section class="panel panel-right">
+        <div id="globeViewport" aria-label="3D Earth visualizer"></div>
+        <div class="globe-hint">
+          <p>Click any location on Earth to lock generation there.</p>
+          <p id="selectedLocationText">Selected location: none</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.166.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.166.1/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
